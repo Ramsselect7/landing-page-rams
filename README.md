@@ -15,15 +15,13 @@ site/                 ← o site pronto para publicar (estático, sem build)
     insta-avatar.png  ← avatar do botão do Instagram
     img/              ← imagens das seções (WebP)
     frames/           ← vídeo fatiado em 160 quadros (desktop e mobile)
-fonte/                ← material de origem: vídeo MP4, quadro-chave, logo original
-brief.json            ← briefing do projeto (identidade, lojas, contatos)
 ```
 
 ## Rodar localmente
 
 Dois cliques em **`RODAR-LOCAL.bat`**: ele sobe um servidor em http://localhost:4173 (usa só o PowerShell do Windows, nada para instalar) e abre o navegador. Deixe a janela preta aberta enquanto testa; a cada mudança nos arquivos, aperte F5. Para parar, feche a janela.
 
-Alternativa sem servidor: abrir `site/index.html` direto no navegador (`ABRIR-SITE.bat`).
+Alternativa sem servidor: abrir `site/index.html` direto no navegador.
 
 ## Editar
 
