@@ -15,6 +15,10 @@
     const quadros = new Array(total);
     const momentos = [...cine.querySelectorAll(".momento")];
     let alvo = 0, atual = 0, desenhado = -1;
+    const borrao = document.createElement("canvas");
+    const bctx = borrao.getContext("2d");
+    const frente = document.createElement("canvas");
+    const fctx = frente.getContext("2d");
 
     const carregar = (i) => {
       if (quadros[i]) return quadros[i];
@@ -57,9 +61,40 @@
       if (j < 0 || (j === desenhado && !forcar)) return;
       const img = quadros[j];
       const cw = canvas.width, ch = canvas.height;
-      const escala = Math.max(cw / img.naturalWidth, ch / img.naturalHeight); // "cover"
-      const w = img.naturalWidth * escala, h = img.naturalHeight * escala;
-      ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+      const iw = img.naturalWidth, ih = img.naturalHeight;
+      if (cw / ch < 0.9) {
+        // Tela em pé (celular): o filme é deitado, então "cover" cortaria quase tudo.
+        // Fundo: o próprio quadro ampliado e desfocado (reduz e amplia, funciona em qualquer navegador).
+        const bw = Math.max(1, Math.round(cw / 24)), bh = Math.max(1, Math.round(ch / 24));
+        if (borrao.width !== bw || borrao.height !== bh) { borrao.width = bw; borrao.height = bh; }
+        const ec = Math.max(bw / iw, bh / ih);
+        bctx.drawImage(img, (bw - iw * ec) / 2, (bh - ih * ec) / 2, iw * ec, ih * ec);
+        ctx.imageSmoothingEnabled = true;
+        ctx.globalAlpha = 1;
+        ctx.drawImage(borrao, 0, 0, cw, ch);
+        ctx.fillStyle = "rgba(23, 18, 20, .55)";
+        ctx.fillRect(0, 0, cw, ch);
+        // Frente: o quadro inteiro na largura (leve zoom para não ficar pequeno demais)
+        const escala = Math.min((cw * 1.3) / iw, ch / ih);
+        const w = iw * escala, h = ih * escala;
+        const y = ch * 0.4 - h / 2;
+        // Desenha numa camada à parte e apaga as bordas de cima e de baixo com degradê,
+        // para a foto se fundir ao fundo desfocado sem linha reta.
+        if (frente.width !== cw || frente.height !== ch) { frente.width = cw; frente.height = ch; }
+        fctx.globalCompositeOperation = "source-over";
+        fctx.clearRect(0, 0, cw, ch);
+        fctx.drawImage(img, (cw - w) / 2, y, w, h);
+        const g = fctx.createLinearGradient(0, y, 0, y + h);
+        g.addColorStop(0, "rgba(0,0,0,0)"); g.addColorStop(0.2, "rgba(0,0,0,1)");
+        g.addColorStop(0.8, "rgba(0,0,0,1)"); g.addColorStop(1, "rgba(0,0,0,0)");
+        fctx.globalCompositeOperation = "destination-in";
+        fctx.fillStyle = g; fctx.fillRect(0, 0, cw, ch);
+        ctx.drawImage(frente, 0, 0);
+      } else {
+        const escala = Math.max(cw / iw, ch / ih); // "cover"
+        const w = iw * escala, h = ih * escala;
+        ctx.drawImage(img, (cw - w) / 2, (ch - h) / 2, w, h);
+      }
       desenhado = j;
     }
 

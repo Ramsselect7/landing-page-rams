@@ -282,9 +282,21 @@ p { margin: 0 0 1em; color: var(--texto-suave); text-wrap: pretty; }
   .secao { padding: 14vh var(--gutter); min-height: auto; }
   .secao-grade, .secao-grade--direita { grid-template-columns: 1fr; }
   .secao-grade--direita > .painel { grid-column: 1; }
-  .arte--direita, .arte--esquerda { left: 0; right: 0; width: 100%; height: 70%; opacity: .55;
-    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 55%, transparent);
-            mask-image: linear-gradient(to bottom, transparent, #000 25%, #000 55%, transparent); }
+  .secao { padding-top: 11vh; }
+  /* A arte vira uma faixa inteira no topo da seção, acima do painel, em vez de ficar
+     escondida e cortada atrás do texto. O painel sobe um pouco por cima da parte desbotada. */
+  .arte--direita, .arte--esquerda, .arte--fundo:not(.arte--suave) {
+    position: relative; inset: auto; z-index: 0;
+    width: calc(100% + 2 * var(--gutter)); max-width: none; height: auto; aspect-ratio: 16 / 10;
+    margin: 0 calc(-1 * var(--gutter)) -16vw; justify-self: stretch;
+    opacity: .95; object-position: center;
+    -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 66%, transparent), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+            mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 66%, transparent), linear-gradient(to right, transparent, #000 6%, #000 94%, transparent);
+  }
+  .arte--lojas { object-position: 20% 70%; }
+  .secao--larga { gap: 20px; }
+  .secao--larga > .arte { margin-bottom: calc(-16vw - 20px); }
+  .secao-grade, .secao--larga > .painel, .secao--larga > .cartoes, .secao--larga > .botao { position: relative; z-index: 1; }
   .momento, .momento--direita { left: var(--gutter); right: var(--gutter); bottom: 10vh; }
   .momento--centro { left: var(--gutter); right: var(--gutter); width: auto; transform: translateY(24px); }
   .momento--centro.ativo { transform: none; }
